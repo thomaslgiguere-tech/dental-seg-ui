@@ -1,0 +1,20 @@
+# Python
+__pycache__/
+*.py[cod]
+*.pyo
+.env
+.venv
+venv/
+env/
+
+# Output / données patient (ne jamais committer)
+output/
+*.dcm
+*.dicom
+
+# macOS
+.DS_Store
+
+# IDE
+.vscode/
+.idea/
