@@ -35,6 +35,33 @@ L'interface s'attend à recevoir :
 - `dicom_source` : chemin (str) vers un dossier DICOM, ou un objet `UploadedFile` de Streamlit
 - `options` : dict avec clés `teeth`, `mandible`, `maxilla`, `skull` (bool), `threshold` (int), `smoothing` (int), `output_dir` (str)
 
+## Architecture de distribution choisie
+
+**Option A : Wrapper Qt + micromamba installer**
+
+### Fenêtre desktop
+Un petit programme PySide6 (~50 lignes) sert de lanceur :
+1. Lance Streamlit en subprocess (en arrière-plan)
+2. Affiche l'UI dans une `QWebEngineView` — fenêtre native sans barre d'URL, sans onglets, rien qui ressemble à un navigateur
+3. L'utilisateur double-clique sur l'icône → la fenêtre s'ouvre
+
+L'UI Streamlit existante (`app.py`) est réutilisée intacte.
+
+### Distribution
+Pas PyInstaller (incompatible avec PyTorch/gros modèles).  
+À la place : installateur qui embarque **micromamba** + l'environnement Python complet.
+
+- **Mac** : `.pkg` ou `.dmg` avec icône dans le Dock
+- **Windows** : `.exe` classique (Inno Setup)
+
+Après installation (~3-8 GB selon les modèles), un double-clic suffit. Aucune connexion Internet requise au runtime. Modèle de distribution identique à 3D Slicer / MeshLab.
+
+### Prochaines étapes
+1. Brancher le vrai pipeline dans [processing.py](processing.py)
+2. Valider avec de vraies données DICOM
+3. Coder le wrapper PySide6 (`launcher.py`)
+4. Créer l'installateur micromamba
+
 ## Repo GitHub
 
 https://github.com/thomaslgiguere-tech/dental-seg-ui
